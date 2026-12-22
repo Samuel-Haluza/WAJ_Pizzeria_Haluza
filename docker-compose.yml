@@ -1,0 +1,38 @@
+# Lokálna databáza pre Pizzeriu
+# Spustenie:  docker compose up -d
+# Reset DB (znovu spustí SQL skripty): docker compose down -v && docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: pizzeria-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Bratislava
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - pizzeria-data:/var/lib/mysql
+      # skripty sa spustia iba pri prvom štarte (prázdny volume)
+      - ./database/create_script.sql:/docker-entrypoint-initdb.d/01_create_script.sql:ro
+      - ./database/demo_data.sql:/docker-entrypoint-initdb.d/02_demo_data.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: pizzeria-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  pizzeria-data:

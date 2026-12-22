@@ -1,0 +1,44 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <div class="panel form-narrow">
+        <h1 class="h3 mb-3">Môj profil</h1>
+
+        <div class="alert alert-success" th:if="${profileSuccess}">Profil bol uložený.</div>
+        <div class="alert alert-success" th:if="${passwordSuccess}">Heslo bolo zmenené.</div>
+
+        <form th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <th:block th:replace="~{fragments/form-fields :: input('firstName', 'Meno', 'text', '', 'given-name')}"></th:block>
+                </div>
+                <div class="col-sm-6">
+                    <th:block th:replace="~{fragments/form-fields :: input('lastName', 'Priezvisko', 'text', '', 'family-name')}"></th:block>
+                </div>
+                <div class="col-12">
+                    <th:block th:replace="~{fragments/form-fields :: input('email', 'Email', 'email', '', 'email')}"></th:block>
+                </div>
+                <div class="col-12">
+                    <th:block th:replace="~{fragments/form-fields :: input('phone', 'Telefón', 'tel', '+421 9xx xxx xxx', 'tel')}"></th:block>
+                </div>
+
+                <div class="col-12"><h2 class="h6 mt-2 mb-0">Adresa doručenia</h2></div>
+                <div class="col-12">
+                    <th:block th:replace="~{fragments/form-fields :: input('street', 'Ulica a číslo', 'text', '', 'street-address')}"></th:block>
+                </div>
+                <div class="col-sm-8">
+                    <th:block th:replace="~{fragments/form-fields :: input('city', 'Mesto', 'text', '', 'address-level2')}"></th:block>
+                </div>
+                <div class="col-sm-4">
+                    <th:block th:replace="~{fragments/form-fields :: input('postalCode', 'PSČ', 'text', '949 01', 'postal-code')}"></th:block>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-brand"> Uložiť zmeny </button>
+                <a class="btn btn-outline-secondary" th:href="@{/profile/password}">Zmeniť heslo</a>
+            </div>
+        </form>
+    </div>
+</div>

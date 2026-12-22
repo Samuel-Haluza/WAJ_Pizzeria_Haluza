@@ -1,0 +1,10 @@
+<!-- znovupoužiteľné vstupné pole s chybovou hláškou (Bootstrap is-invalid / invalid-feedback) -->
+<th:block th:fragment="input(field, label, type, placeholder, autocomplete)"
+          xmlns:th="http://www.thymeleaf.org">
+    <label th:for="${field}" class="form-label" th:text="${label}">Popis</label>
+    <input th:type="${type}" th:field="*{__${field}__}" class="form-control"
+           th:classappend="${#fields.hasErrors(field)} ? 'is-invalid'"
+           th:placeholder="${placeholder}" th:attr="autocomplete=${autocomplete}">
+    <div class="invalid-feedback"
+         th:if="${#fields.hasErrors(field)}" th:errors="*{__${field}__}"></div>
+</th:block>

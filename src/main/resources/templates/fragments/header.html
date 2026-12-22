@@ -1,0 +1,64 @@
+<header th:fragment="header"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+        class="site-header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+                <img th:src="@{/images/logo.webp}" alt="Logo pizzerie" width="44" height="44">
+                <span class="brand-text">Pizzeria<br><small>Konštantína Filozofa</small></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Zobraziť menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/}">Ponuka</a></li>
+
+                    <th:block sec:authorize="hasRole('CUSTOMER')">
+                        <li class="nav-item"><a class="nav-link" th:href="@{/customer/cart}">Košík</a></li>
+                        <li class="nav-item"><a class="nav-link" th:href="@{/customer/orders}">Moje objednávky</a></li>
+                    </th:block>
+
+                    <th:block sec:authorize="hasRole('COOK')">
+                        <li class="nav-item"><a class="nav-link" th:href="@{/cook/orders}">Kuchyňa</a></li>
+                        <li class="nav-item"><a class="nav-link" th:href="@{/cook/pizzas}">Správa ponuky</a></li>
+                    </th:block>
+
+                    <li class="nav-item" sec:authorize="hasRole('COURIER')">
+                        <a class="nav-link" th:href="@{/courier/orders}">Rozvoz</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2" sec:authorize="isAnonymous()">
+                    <a class="btn btn-outline-brand btn-sm" th:href="@{/auth/login}">Prihlásiť sa</a>
+                    <a class="btn btn-brand btn-sm" th:href="@{/auth/register}">Registrovať sa</a>
+                </div>
+
+                <div class="dropdown" sec:authorize="isAuthenticated()">
+                    <button class="btn btn-user dropdown-toggle d-flex align-items-center gap-2" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="avatar" th:text="${#authentication.principal.initials}">JN</span>
+                        <span class="text-start lh-sm">
+                            <strong th:text="${#authentication.principal.fullName}">Ján Novák</strong><br>
+                            <small class="text-muted" th:text="${#authentication.principal.roleLabel}">Zákazník</small>
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" th:href="@{/profile}">Môj profil</a></li>
+                        <li><a class="dropdown-item" th:href="@{/profile/password}">Zmena hesla</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <!-- odhlásenie cez POST, pretože požiadavku chráni CSRF token -->
+                            <form th:action="@{/auth/logout}" method="post">
+                                <button type="submit" class="dropdown-item">Odhlásiť sa</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

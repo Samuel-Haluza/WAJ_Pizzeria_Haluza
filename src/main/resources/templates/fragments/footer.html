@@ -1,0 +1,12 @@
+<footer th:fragment="footer" xmlns:th="http://www.thymeleaf.org" class="site-footer mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 py-4">
+        <div>
+            <strong>Pizzeria Konštantína Filozofa v Nitre</strong><br>
+            <small>Rozvoz po Nitre denne 10:00 – 22:00</small>
+        </div>
+        <div class="text-md-end">
+            <a th:href="@{/}">Ponuka pízz</a><br>
+            <small>&copy; <span th:text="${T(java.time.Year).now()}">2026</span> Pizzeria Konštantína Filozofa</small>
+        </div>
+    </div>
+</footer>

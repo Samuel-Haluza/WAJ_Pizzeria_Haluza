@@ -1,0 +1,17 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <div class="panel form-narrow text-center py-5">
+        <div class="error-code" th:text="${status}"> 500 </div>
+
+        <div class="error-text mt-2"
+             th:text="${status == 404} ? 'Stránka neexistuje'
+                    : (${status == 403} ? 'Prístup zamietnutý'
+                    : (${status >= 500} ? 'Chyba servera' : 'Neplatná požiadavka'))"> Chyba </div>
+
+        <p class="text-muted mt-2">Ospravedlňujeme sa, požiadavku sa nepodarilo spracovať.</p>
+
+        <a th:href="@{/}" class="btn btn-brand mt-2"> Späť na ponuku </a>
+    </div>
+</div>
