@@ -9,7 +9,7 @@ Aplikácia je monolit Spring Boot MVC + Thymeleaf nad databázou MySQL.
 
 | Meno | Rola v tíme |
 |---|---|
-| __MENO__ | celý projekt |
+| Samuel Haluza | celý projekt |
 
 ---
 
