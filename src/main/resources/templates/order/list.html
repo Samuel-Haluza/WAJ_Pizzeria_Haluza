@@ -1,0 +1,33 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <h1 class="h3 mb-3">Moje objednávky</h1>
+
+    <th:block th:replace="~{fragments/flash :: messages}"></th:block>
+
+    <div class="panel text-center py-5" th:if="${#lists.isEmpty(orders)}">
+        <p class="lead mb-3">Zatiaľ ste si nič neobjednali.</p>
+        <a class="btn btn-brand" th:href="@{/}">Pozrieť ponuku</a>
+    </div>
+
+    <div class="panel p-0 table-responsive" th:unless="${#lists.isEmpty(orders)}">
+        <table class="table align-middle mb-0">
+            <thead>
+            <tr><th>Číslo</th><th>Vytvorená</th><th>Položky</th><th>Stav</th><th class="text-end">Spolu</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <td class="fw-semibold" th:text="'#' + ${order.id}">#8</td>
+                <td class="text-nowrap" th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">22. 12. 2026 18:30</td>
+                <td class="small" th:text="${order.itemsSummary}">2× Margherita (stredná)</td>
+                <td><span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.label}">Nová</span></td>
+                <td class="text-end text-nowrap price" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)} + ' €'">17,80 €</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/customer/orders/{id}(id=${order.id})}">Detail</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

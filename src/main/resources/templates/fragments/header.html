@@ -18,7 +18,12 @@
                     <li class="nav-item"><a class="nav-link" th:href="@{/}">Ponuka</a></li>
 
                     <th:block sec:authorize="hasRole('CUSTOMER')">
-                        <li class="nav-item"><a class="nav-link" th:href="@{/customer/cart}">Košík</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/customer/cart}">Košík
+                                <span class="badge rounded-pill cart-badge" th:if="${cartCount != null and cartCount > 0}"
+                                      th:text="${cartCount}" th:attr="aria-label=${cartCount} + ' ks v košíku'">2</span>
+                            </a>
+                        </li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/customer/orders}">Moje objednávky</a></li>
                     </th:block>
 

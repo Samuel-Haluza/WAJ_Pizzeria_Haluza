@@ -2,6 +2,8 @@ package sk.ukf.pizzeria.repository;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import sk.ukf.pizzeria.entity.CartItem;
 
 import java.util.List;
@@ -20,6 +22,10 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     Optional<CartItem> findByIdAndUserId(Long id, Long userId);
 
     long countByUserId(Long userId);
+
+    // počet kusov v košíku (odznak v hlavičke)
+    @Query("select coalesce(sum(c.quantity), 0) from CartItem c where c.user.id = :userId")
+    long sumQuantityByUserId(@Param("userId") Long userId);
 
     void deleteByUserId(Long userId);                                   // vyprázdnenie po objednaní
 }

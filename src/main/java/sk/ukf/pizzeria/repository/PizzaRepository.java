@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface PizzaRepository extends JpaRepository<Pizza, Long> {
 
     // VYHĽADÁVANIE PONUKY: podľa časti názvu a/alebo tagu, iba nevyradené pizze
-    @EntityGraph(attributePaths = {"sizes", "tags"})
+    @EntityGraph(attributePaths = {"sizes", "tags", "ingredients"})
     @Query("SELECT DISTINCT p FROM Pizza p LEFT JOIN p.tags t " +
            "WHERE p.deletedAt IS NULL " +
            "AND (:name IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))) " +
@@ -28,7 +28,7 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
     @EntityGraph(attributePaths = {"sizes", "ingredients", "tags"})
     Optional<Pizza> findBySlug(String slug);
 
-    @EntityGraph(attributePaths = "sizes")
+    @EntityGraph(attributePaths = {"sizes", "tags", "ingredients"})
     List<Pizza> findAllByOrderByNameAsc();
 
     boolean existsBySlug(String slug);                                  // jedinečný slug pri vytváraní

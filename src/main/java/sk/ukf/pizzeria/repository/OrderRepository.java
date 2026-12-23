@@ -12,10 +12,19 @@ import java.util.Optional;
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     // zákazník – zoznam a detail IBA vlastných objednávok
+    @EntityGraph(attributePaths = "items")
     List<Order> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
 
     @EntityGraph(attributePaths = {"items", "cook", "courier"})
     Optional<Order> findByIdAndCustomerId(Long id, Long customerId);
+
+    // OrderPermission – je objednávka moja?
+    boolean existsByIdAndCustomerId(Long id, Long customerId);
+
+    // OrderPermission – je objednávka pridelená mne (kuchárovi / kuriérovi)?
+    boolean existsByIdAndCookId(Long id, Long cookId);
+
+    boolean existsByIdAndCourierId(Long id, Long courierId);
 
     // pracovníci – detail objednávky s položkami
     @EntityGraph(attributePaths = {"items", "customer", "cook", "courier"})

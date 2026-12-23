@@ -1,0 +1,68 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <div class="alert alert-danger" role="alert" th:if="${cartError}" th:text="${cartError}">Chyba.</div>
+
+    <section class="hero p-4 p-md-5 mb-4">
+        <h1 class="mb-2">Pizza z kamennej pece, doručená až k vám</h1>
+        <p class="lead mb-4">Vyberte si z našej ponuky. Rozvážame po Nitre denne od 10:00 do 22:00.</p>
+
+        <!-- vyhľadávanie a filter odosielame cez GET -> výsledok má vlastnú URL (dá sa zdieľať aj obnoviť) -->
+        <form th:action="@{/}" method="get" class="row g-2 align-items-end" role="search">
+            <div class="col-md-6">
+                <label for="q" class="form-label">Hľadať pizzu</label>
+                <input type="search" id="q" name="q" th:value="${q}" class="form-control"
+                       placeholder="napr. Margherita" maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label for="tag" class="form-label">Tag</label>
+                <select id="tag" name="tag" class="form-select">
+                    <option value="">Všetky pizze</option>
+                    <option th:each="t : ${tags}" th:value="${t.id}" th:text="${t.name}"
+                            th:selected="${t.id == selectedTag}">Tag</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-brand">Hľadať</button>
+            </div>
+        </form>
+
+        <div class="mt-3 d-flex flex-wrap gap-2" aria-label="Rýchly filter podľa tagu">
+            <a th:each="t : ${tags}" th:href="@{/(tag=${t.id}, q=${q})}" th:text="${t.name}"
+               class="tag-chip" th:classappend="${t.id == selectedTag} ? 'active'">Tag</a>
+            <a th:if="${selectedTag != null or (q != null and !#strings.isEmpty(q))}" th:href="@{/}"
+               class="tag-chip tag-chip-reset">Zrušiť filter</a>
+        </div>
+    </section>
+
+    <p class="text-muted" th:if="${!#lists.isEmpty(pizzas)}"
+       th:text="'Počet pízz: ' + ${#lists.size(pizzas)}">Počet pízz: 10</p>
+
+    <div class="panel text-center py-5" th:if="${#lists.isEmpty(pizzas)}">
+        <h2 class="h4">Nenašli sme žiadnu pizzu</h2>
+        <p class="text-muted mb-3">Skúste iný názov alebo zrušte filter podľa tagu.</p>
+        <a th:href="@{/}" class="btn btn-outline-brand">Zobraziť celú ponuku</a>
+    </div>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(pizzas)}">
+        <div class="col-sm-6 col-lg-4" th:each="pizza : ${pizzas}">
+            <a class="pizza-card" th:href="@{/pizza/{slug}(slug=${pizza.slug})}">
+                <img th:src="@{${pizza.imageOrDefault}}" th:alt="'Pizza ' + ${pizza.name}" loading="lazy">
+                <div class="pizza-card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h2 class="h5 mb-1" th:text="${pizza.name}">Margherita</h2>
+                        <span class="price" th:if="${pizza.minPrice != null}"
+                              th:text="'od ' + ${#numbers.formatDecimal(pizza.minPrice, 1, 2)} + ' €'">od 6,90 €</span>
+                    </div>
+                    <p class="small text-muted mb-2" th:text="${pizza.description}">Popis</p>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="badge badge-veg" th:if="${pizza.vegan}">Vegánska</span>
+                        <span class="badge badge-veg" th:if="${pizza.vegetarian and !pizza.vegan}">Vegetariánska</span>
+                        <span class="badge badge-tag" th:each="tagName : ${pizza.tagNames}" th:text="${tagName}">Tag</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <h1 class="h3 mb-3">Dokončenie objednávky</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel">
+                <form th:action="@{/customer/checkout}" th:object="${checkoutForm}" method="post" novalidate>
+                    <h2 class="h5">Doručenie</h2>
+                    <p class="small text-muted">
+                        Objednávate ako <strong th:text="${#authentication.principal.fullName}">Ján Novák</strong>.
+                        Údaje sme predvyplnili z vášho profilu.
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <th:block th:replace="~{fragments/form-fields :: input('phone', 'Telefón pre kuriéra', 'tel', '+421 9xx xxx xxx', 'tel')}"></th:block>
+                        </div>
+                        <div class="col-12">
+                            <th:block th:replace="~{fragments/form-fields :: input('street', 'Ulica a číslo', 'text', '', 'street-address')}"></th:block>
+                        </div>
+                        <div class="col-sm-8">
+                            <th:block th:replace="~{fragments/form-fields :: input('city', 'Mesto', 'text', 'Nitra', 'address-level2')}"></th:block>
+                        </div>
+                        <div class="col-sm-4">
+                            <th:block th:replace="~{fragments/form-fields :: input('postalCode', 'PSČ', 'text', '949 01', 'postal-code')}"></th:block>
+                        </div>
+                        <div class="col-12">
+                            <label for="note" class="form-label">Poznámka pre kuchyňu alebo kuriéra (nepovinné)</label>
+                            <textarea id="note" th:field="*{note}" class="form-control" rows="3" maxlength="500"
+                                      th:classappend="${#fields.hasErrors('note')} ? 'is-invalid'"
+                                      placeholder="napr. bez cibule, zvoniť na 2. poschodí"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></div>
+                        </div>
+                    </div>
+
+                    <fieldset class="mt-4">
+                        <legend class="h5">Platba</legend>
+                        <div class="form-check" th:each="option : *{paymentOptions}">
+                            <input class="form-check-input" type="radio" th:field="*{paymentMethod}" th:value="${option}"
+                                   th:classappend="${#fields.hasErrors('paymentMethod')} ? 'is-invalid'">
+                            <label class="form-check-label" th:for="${#ids.prev('paymentMethod')}" th:text="${option.label}">Hotovosť</label>
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}"></div>
+                    </fieldset>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-brand">Záväzne objednať</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/customer/cart}">Späť do košíka</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel">
+                <h2 class="h5">Vaša objednávka</h2>
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between gap-2 py-1" th:each="item : ${cart.items}" th:if="${item.available}">
+                        <span>
+                            <span th:text="${item.quantity} + '× ' + ${item.pizzaName}">2× Margherita</span>
+                            <small class="text-muted d-block" th:text="${item.sizeLabel}">Stredná (32 cm)</small>
+                        </span>
+                        <span class="text-nowrap" th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)} + ' €'">17,80 €</span>
+                    </li>
+                </ul>
+                <hr>
+                <div class="d-flex justify-content-between fs-5">
+                    <strong>Spolu</strong>
+                    <strong class="price" th:text="${#numbers.formatDecimal(cart.total, 1, 2)} + ' €'">26,70 €</strong>
+                </div>
+                <p class="small text-muted mt-2 mb-0">Cenu počítame z aktuálneho cenníka v čase odoslania objednávky.</p>
+            </div>
+        </div>
+    </div>
+</div>

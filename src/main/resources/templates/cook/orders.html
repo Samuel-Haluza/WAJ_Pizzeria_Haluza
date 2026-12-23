@@ -1,0 +1,41 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <h1 class="h3 mb-3">Kuchyňa</h1>
+
+    <th:block th:replace="~{fragments/flash :: messages}"></th:block>
+
+    <!-- AJAX upozornenie – zobrazí ho JavaScript, keď pribudnú nové objednávky -->
+    <div id="new-orders-alert" class="alert alert-info d-none justify-content-between align-items-center gap-2" role="status"
+         th:data-count-url="@{/cook/orders/new-count}" th:data-initial-count="${#lists.size(newOrders)}">
+        <span>Prišli nové objednávky (<strong id="new-orders-count">0</strong>).</span>
+        <a class="btn btn-sm btn-brand" th:href="@{/cook/orders}">Načítať</a>
+    </div>
+
+    <div class="row g-4">
+        <section class="col-lg-6" aria-labelledby="new-heading">
+            <h2 id="new-heading" class="h5">Nové objednávky <span class="badge text-bg-primary" th:text="${#lists.size(newOrders)}">2</span></h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(newOrders)}">Žiadne nové objednávky. Stránka sa sama ozve, keď nejaká príde.</p>
+            <div class="panel order-card mb-3" th:each="order : ${newOrders}">
+                <th:block th:replace="~{fragments/order-card :: body(${order}, false)}"></th:block>
+                <form method="post" th:action="@{/cook/orders/{id}/take(id=${order.id})}">
+                    <button type="submit" class="btn btn-brand w-100">Prevziať a začať pripravovať</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="col-lg-6" aria-labelledby="mine-heading">
+            <h2 id="mine-heading" class="h5">Pripravujem <span class="badge text-bg-warning" th:text="${#lists.size(myOrders)}">1</span></h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(myOrders)}">Momentálne nepripravujete žiadnu objednávku.</p>
+            <div class="panel order-card mb-3" th:each="order : ${myOrders}">
+                <th:block th:replace="~{fragments/order-card :: body(${order}, false)}"></th:block>
+                <form method="post" th:action="@{/cook/orders/{id}/ready(id=${order.id})}">
+                    <button type="submit" class="btn btn-outline-brand w-100">Pripravená na rozvoz</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script th:src="@{/js/cook-orders.js}" defer></script>
+</div>

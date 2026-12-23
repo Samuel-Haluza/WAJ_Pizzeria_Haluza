@@ -1,0 +1,51 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Správa ponuky</h1>
+        <a class="btn btn-brand" th:href="@{/cook/pizzas/create}">Pridať pizzu</a>
+    </div>
+
+    <th:block th:replace="~{fragments/manage-nav :: nav('pizzas')}"></th:block>
+
+    <div class="panel p-0 table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+            <tr><th></th><th>Pizza</th><th>Ceny (malá / stredná / veľká)</th><th>Stav</th><th class="text-end">Akcie</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="pizza : ${pizzas}" th:classappend="${pizza.deleted} ? 'row-retired'">
+                <td><img class="thumb" th:src="@{${pizza.imageOrDefault}}" alt=""></td>
+                <td>
+                    <a class="name fw-semibold" th:href="@{/pizza/{slug}(slug=${pizza.slug})}" th:text="${pizza.name}"
+                       th:if="${!pizza.deleted}">Margherita</a>
+                    <span class="name fw-semibold" th:if="${pizza.deleted}" th:text="${pizza.name}">Funghi</span>
+                    <div class="small text-muted" th:text="${#strings.listJoin(pizza.tagNames, ', ')}">Tagy</div>
+                </td>
+                <td>
+                    <span th:each="size, stat : ${pizza.sizes}">
+                        <span th:text="${size.size.label} + ' ' + ${#numbers.formatDecimal(size.price, 1, 2)} + ' €'">Malá 6,90 €</span><span th:if="${!stat.last}"> · </span>
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-off" th:if="${pizza.deleted}">Vyradená</span>
+                    <span class="badge badge-veg" th:if="${!pizza.deleted}">V ponuke</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/cook/pizzas/{slug}/edit(slug=${pizza.slug})}">Upraviť</a>
+                    <form class="d-inline" th:if="${!pizza.deleted}" method="post"
+                          th:action="@{/cook/pizzas/{slug}/retire(slug=${pizza.slug})}"
+                          th:data-confirm="|Naozaj vyradiť pizzu ${pizza.name} z ponuky?|">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Vyradiť</button>
+                    </form>
+                    <form class="d-inline" th:if="${pizza.deleted}" method="post"
+                          th:action="@{/cook/pizzas/{slug}/restore(slug=${pizza.slug})}">
+                        <button type="submit" class="btn btn-sm btn-outline-brand">Zaradiť späť</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

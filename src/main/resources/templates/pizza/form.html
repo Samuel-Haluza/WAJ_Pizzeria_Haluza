@@ -1,0 +1,80 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <h1 class="h3 mb-3" th:text="${pizzaForm.id == null} ? 'Nová pizza' : 'Úprava pizze'">Nová pizza</h1>
+
+    <form th:action="${pizzaForm.id == null}
+                ? @{/cook/pizzas}
+                : @{/cook/pizzas/{slug}(slug=${pizzaForm.slug})}"
+          th:object="${pizzaForm}" method="post" class="panel" novalidate>
+
+        <input type="hidden" th:field="*{id}">
+        <input type="hidden" th:field="*{slug}">
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <th:block th:replace="~{fragments/form-fields :: input('name', 'Názov pizze', 'text', 'Zadajte názov pizze', 'off')}"></th:block>
+            </div>
+            <div class="col-md-4">
+                <label for="base" class="form-label">Základ</label>
+                <select th:field="*{base}" id="base" class="form-select"
+                        th:classappend="${#fields.hasErrors('base')} ? 'is-invalid'">
+                    <option th:each="b : ${pizzaForm.baseOptions}" th:value="${b}" th:text="${b.label}">Paradajkový</option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('base')}" th:errors="*{base}"></div>
+            </div>
+
+            <div class="col-12">
+                <label for="description" class="form-label">Popis</label>
+                <textarea th:field="*{description}" id="description" rows="3" class="form-control"
+                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+
+            <div class="col-12">
+                <th:block th:replace="~{fragments/form-fields :: input('imageUrl', 'URL obrázka', 'text', '/images/pizzas/nazov.jpg alebo https://...', 'off')}"></th:block>
+                <div class="form-text">Ak URL nevyplníte, zobrazí sa predvolený obrázok.</div>
+            </div>
+
+            <div class="col-12"><h2 class="h6 mt-2 mb-0">Veľkosti a ceny (€)</h2>
+                <div class="form-text">Nevyplnená cena znamená, že sa pizza v danej veľkosti nepredáva.</div></div>
+            <div class="col-sm-4">
+                <th:block th:replace="~{fragments/form-fields :: input('smallPrice', 'Malá (25 cm)', 'number', '6.90', 'off')}"></th:block>
+            </div>
+            <div class="col-sm-4">
+                <th:block th:replace="~{fragments/form-fields :: input('mediumPrice', 'Stredná (32 cm)', 'number', '8.90', 'off')}"></th:block>
+            </div>
+            <div class="col-sm-4">
+                <th:block th:replace="~{fragments/form-fields :: input('largePrice', 'Veľká (40 cm)', 'number', '11.90', 'off')}"></th:block>
+            </div>
+
+            <div class="col-12">
+                <h2 class="h6 mt-2">Ingrediencie</h2>
+                <div class="check-grid">
+                    <div class="form-check" th:each="ingredient : ${ingredients}">
+                        <input class="form-check-input" type="checkbox" th:field="*{ingredientIds}" th:value="${ingredient.id}">
+                        <label class="form-check-label" th:for="${#ids.prev('ingredientIds')}" th:text="${ingredient.name}">Mozzarella</label>
+                    </div>
+                </div>
+                <div class="form-text">Vegetariánska a vegánska pizza sa určí automaticky podľa ingrediencií.</div>
+            </div>
+
+            <div class="col-12">
+                <h2 class="h6 mt-2">Tagy</h2>
+                <div class="check-grid">
+                    <div class="form-check" th:each="tag : ${tags}">
+                        <input class="form-check-input" type="checkbox" th:field="*{tagIds}" th:value="${tag.id}">
+                        <label class="form-check-label" th:for="${#ids.prev('tagIds')}" th:text="${tag.name}">Tag</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-brand"
+                    th:text="${pizzaForm.id == null} ? 'Uložiť pizzu' : 'Uložiť zmeny'">Uložiť</button>
+            <a class="btn btn-outline-secondary" th:href="@{/cook/pizzas}">Späť</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,34 @@
+<!-- karta objednávky pre kuchára a kuriéra; showAddress = kuriér potrebuje adresu a platbu -->
+<th:block th:fragment="body(order, showAddress)" xmlns:th="http://www.thymeleaf.org">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <h3 class="h5 mb-0" th:text="'#' + ${order.id}">#1</h3>
+        <span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.label}">Nová</span>
+    </div>
+    <div class="small text-muted mb-2">
+        <span th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">11.12.2026 11:50</span> ·
+        <span th:text="${order.customerName}">Ján Novák</span>
+    </div>
+
+    <ul class="order-items mb-2">
+        <li th:each="item : ${order.items}">
+            <strong th:text="${item.quantity} + '×'">2×</strong>
+            <span th:text="${item.pizzaName}">Margherita</span>
+            <small class="text-muted" th:text="${item.sizeLabel}">Stredná (32 cm)</small>
+        </li>
+    </ul>
+
+    <div class="order-note small mb-2" th:if="${order.note}">
+        <strong>Poznámka:</strong> <span th:text="${order.note}">bez cibule</span>
+    </div>
+
+    <dl class="row small mb-2" th:if="${showAddress}">
+        <dt class="col-4">Adresa</dt><dd class="col-8" th:text="${order.deliveryAddress}">Štefánikova 12, 949 01 Nitra</dd>
+        <dt class="col-4">Telefón</dt>
+        <dd class="col-8"><a th:href="'tel:' + ${order.customerPhone}" th:text="${order.customerPhone}">+421901111111</a></dd>
+        <dt class="col-4">Platba</dt>
+        <dd class="col-8">
+            <span th:text="${order.paymentMethod.label}">Hotovosť</span> –
+            <strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)} + ' €'">32,30 €</strong>
+        </dd>
+    </dl>
+</th:block>

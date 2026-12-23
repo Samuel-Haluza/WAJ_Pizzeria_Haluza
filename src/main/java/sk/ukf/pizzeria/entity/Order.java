@@ -145,4 +145,14 @@ public class Order {
         statusHistory.add(history);
         history.setOrder(this);
     }
+
+    // zmena stavu vždy zapíše aj riadok do histórie (kto a kedy)
+    public void changeStatus(OrderStatus newStatus, User changedBy) {
+        OrderStatusHistory history = new OrderStatusHistory();
+        history.setOldStatus(this.status);
+        history.setNewStatus(newStatus);
+        history.setChangedBy(changedBy);
+        addStatusHistory(history);
+        this.status = newStatus;
+    }
 }

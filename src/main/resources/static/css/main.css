@@ -62,3 +62,67 @@ h1, h2, h3, .brand-text {
 /* päta */
 .site-footer { background: var(--ink); color: #efe6d8; }
 .site-footer a { color: #f3d9a4; }
+
+/* ponuka */
+.tag-chip {
+    display: inline-block; padding: 0.3rem 0.8rem; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--cream); color: var(--ink);
+    text-decoration: none; font-weight: 600; font-size: 0.9rem;
+}
+.tag-chip:hover, .tag-chip:focus { border-color: var(--brand); color: var(--brand); }
+.tag-chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tag-chip-reset { background: transparent; border-style: dashed; }
+
+.pizza-card {
+    display: flex; flex-direction: column; height: 100%;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 0.75rem;
+    overflow: hidden; color: var(--ink); text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.pizza-card:hover, .pizza-card:focus-visible {
+    transform: translateY(-2px); box-shadow: 0 0.5rem 1.25rem rgba(42, 28, 21, 0.12); color: var(--ink);
+}
+.pizza-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pizza-card-body { padding: 1rem 1.1rem 1.2rem; }
+.price { color: var(--brand); font-weight: 700; white-space: nowrap; }
+
+.badge-tag { background: #f3e7cf; color: #6b4a12; font-weight: 600; }
+.badge-veg { background: #dcefdc; color: #1f5c22; font-weight: 600; }
+.badge-off { background: #eee; color: #555; font-weight: 600; }
+
+.pizza-detail-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.75rem; border: 1px solid var(--line); }
+.ingredient-list { padding-left: 1.1rem; }
+.ingredient-list small { margin-left: 0.3rem; }
+
+.size-options { display: grid; gap: 0.5rem; }
+.size-option {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem;
+    border: 1px solid var(--line); border-radius: 0.5rem; cursor: pointer;
+}
+.size-option strong { margin-left: auto; color: var(--brand); }
+.size-option:has(input:checked) { border-color: var(--brand); background: #fbeeee; }
+.qty-input { width: 5.5rem; }
+
+/* správa */
+.manage-nav .nav-link { color: var(--ink); font-weight: 600; }
+.manage-nav .nav-link.active { background: var(--brand); color: #fff; }
+.row-retired td { color: var(--muted); }
+.row-retired .name { text-decoration: line-through; }
+.check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
+.thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 0.35rem; }
+
+/* košík a objednávky */
+.cart-badge { background: var(--brand); color: #fff; font-size: 0.72rem; vertical-align: 0.15em; }
+.cart-row { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.cart-row:last-child { border-bottom: 0; }
+.cart-line-total { min-width: 5.5rem; text-align: right; }
+.status-timeline { list-style: none; padding-left: 0; }
+.status-timeline li { position: relative; padding: 0 0 0.85rem 1.4rem; }
+.status-timeline li::before { content: ""; position: absolute; left: 0.3rem; top: 0.55rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--brand); }
+.status-timeline li:not(:last-child)::after { content: ""; position: absolute; left: 0.52rem; top: 1.1rem; bottom: 0; width: 2px; background: var(--line); }
+
+/* kuchyňa a rozvoz */
+.order-card { border-left: 4px solid var(--brand); }
+.order-items { padding-left: 1.1rem; margin: 0; }
+.order-items small { margin-left: 0.3rem; }
+.order-note { background: #fff6e0; border-radius: 0.4rem; padding: 0.4rem 0.6rem; }

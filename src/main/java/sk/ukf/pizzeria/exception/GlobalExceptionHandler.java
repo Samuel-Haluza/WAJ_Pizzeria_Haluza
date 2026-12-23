@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -60,6 +61,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public String handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex, Model model) {
         return showErrorPage(model, 405, "Nepovolená metóda", "Táto akcia nepodporuje použitú HTTP metódu.");
+    }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(InvalidOrderStateException.class)
+    public String handleInvalidOrderState(InvalidOrderStateException ex, Model model) {
+        return showErrorPage(model, 409, "Akciu nie je možné vykonať", ex.getMessage());
+    }
+
+    // @Version – objednávku medzitým zmenil niekto iný (napr. dvaja kuchári naraz)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public String handleOptimisticLock(ObjectOptimisticLockingFailureException ex, Model model) {
+        return showErrorPage(model, 409, "Objednávka sa medzitým zmenila",
+                "Objednávku medzitým upravil niekto iný. Načítajte stránku znova.");
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)

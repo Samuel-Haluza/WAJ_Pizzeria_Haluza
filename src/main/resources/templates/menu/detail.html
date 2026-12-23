@@ -1,0 +1,90 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Ponuka</a></li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${pizza.name}">Pizza</li>
+        </ol>
+    </nav>
+
+    <div class="alert alert-success d-flex justify-content-between align-items-center gap-2" role="status" th:if="${cartSuccess}">
+        <span th:text="${cartSuccess}">Pridané do košíka.</span>
+        <a class="btn btn-sm btn-brand" th:href="@{/customer/cart}">Prejsť do košíka</a>
+    </div>
+    <div class="alert alert-danger" role="alert" th:if="${cartError}" th:text="${cartError}">Chyba.</div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <img class="pizza-detail-img" th:src="@{${pizza.imageOrDefault}}" th:alt="'Pizza ' + ${pizza.name}">
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel h-100">
+                <h1 class="mb-1" th:text="${pizza.name}">Margherita</h1>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    <span class="badge badge-veg" th:if="${pizza.vegan}">Vegánska</span>
+                    <span class="badge badge-veg" th:if="${pizza.vegetarian and !pizza.vegan}">Vegetariánska</span>
+                    <span class="badge badge-tag" th:each="tagName : ${pizza.tagNames}" th:text="${tagName}">Tag</span>
+                </div>
+                <p th:text="${pizza.description}">Popis pizze</p>
+
+                <h2 class="h6 mb-1">Základ</h2>
+                <p th:text="${pizza.base.label}">Paradajkový základ</p>
+
+                <h2 class="h6 mb-1">Ingrediencie</h2>
+                <ul class="ingredient-list mb-4">
+                    <li th:each="ingredient : ${pizza.ingredients}">
+                        <span th:text="${ingredient.name}">Mozzarella</span>
+                        <small class="text-muted" th:if="${ingredient.vegan}">vegánska</small>
+                        <small class="text-muted" th:if="${ingredient.vegetarian and !ingredient.vegan}">vegetariánska</small>
+                    </li>
+                </ul>
+
+                <h2 class="h6 mb-2">Veľkosti a ceny</h2>
+                <p class="text-muted" th:if="${#lists.isEmpty(pizza.sizes)}">Pizza momentálne nie je v predaji.</p>
+
+                <!-- zákazník: výber veľkosti a množstva, cenu však vždy počíta server -->
+                <form sec:authorize="hasRole('CUSTOMER')" th:if="${!#lists.isEmpty(pizza.sizes)}"
+                      th:action="@{/customer/cart/add}" method="post">
+                    <input type="hidden" name="slug" th:value="${pizza.slug}">
+                    <div class="size-options mb-3">
+                        <label class="size-option" th:each="size, stat : ${pizza.sizes}">
+                            <input type="radio" name="pizzaSizeId" th:value="${size.id}" th:checked="${stat.index == 1 or #lists.size(pizza.sizes) == 1}" required>
+                            <span th:text="${size.label}">Stredná (32 cm)</span>
+                            <strong th:text="${#numbers.formatDecimal(size.price, 1, 2)} + ' €'">8,90 €</strong>
+                        </label>
+                    </div>
+                    <div class="d-flex gap-2 align-items-end">
+                        <div>
+                            <label for="quantity" class="form-label">Počet</label>
+                            <input type="number" id="quantity" name="quantity" value="1" min="1" max="20" class="form-control qty-input">
+                        </div>
+                        <button type="submit" class="btn btn-brand flex-grow-1">Pridať do košíka</button>
+                    </div>
+                </form>
+
+                <!-- ostatní vidia iba cenník -->
+                <th:block sec:authorize="!hasRole('CUSTOMER')">
+                    <table class="table table-sm mb-3" th:if="${!#lists.isEmpty(pizza.sizes)}">
+                        <tbody>
+                        <tr th:each="size : ${pizza.sizes}">
+                            <td th:text="${size.label}">Stredná (32 cm)</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(size.price, 1, 2)} + ' €'">8,90 €</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div sec:authorize="isAnonymous()">
+                        <p class="mb-2">Na objednanie sa prosím prihláste.</p>
+                        <a th:href="@{/auth/login}" class="btn btn-brand">Prihlásiť sa</a>
+                        <a th:href="@{/auth/register}" class="btn btn-outline-brand">Registrovať sa</a>
+                    </div>
+                    <a sec:authorize="hasRole('COOK')" th:href="@{/cook/pizzas/{slug}/edit(slug=${pizza.slug})}"
+                       class="btn btn-outline-brand">Upraviť pizzu</a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</div>

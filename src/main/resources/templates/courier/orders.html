@@ -1,0 +1,33 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <h1 class="h3 mb-3">Rozvoz</h1>
+
+    <th:block th:replace="~{fragments/flash :: messages}"></th:block>
+
+    <div class="row g-4">
+        <section class="col-lg-6" aria-labelledby="ready-heading">
+            <h2 id="ready-heading" class="h5">Pripravené na rozvoz <span class="badge text-bg-info" th:text="${#lists.size(readyOrders)}">1</span></h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(readyOrders)}">Žiadna objednávka nečaká na rozvoz.</p>
+            <div class="panel order-card mb-3" th:each="order : ${readyOrders}">
+                <th:block th:replace="~{fragments/order-card :: body(${order}, true)}"></th:block>
+                <form method="post" th:action="@{/courier/orders/{id}/take(id=${order.id})}">
+                    <button type="submit" class="btn btn-brand w-100">Prevziať a vyraziť</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="col-lg-6" aria-labelledby="mine-heading">
+            <h2 id="mine-heading" class="h5">Veziem <span class="badge text-bg-secondary" th:text="${#lists.size(myOrders)}">1</span></h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(myOrders)}">Momentálne neveziete žiadnu objednávku.</p>
+            <div class="panel order-card mb-3" th:each="order : ${myOrders}">
+                <th:block th:replace="~{fragments/order-card :: body(${order}, true)}"></th:block>
+                <form method="post" th:action="@{/courier/orders/{id}/delivered(id=${order.id})}"
+                      data-confirm="Potvrdzujete, že objednávka bola odovzdaná zákazníkovi?">
+                    <button type="submit" class="btn btn-outline-brand w-100">Doručená</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>

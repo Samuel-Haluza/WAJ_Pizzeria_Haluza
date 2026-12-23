@@ -1,0 +1,77 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}" layout:fragment="content" class="container">
+
+    <a class="small" th:href="@{/customer/orders}">← Moje objednávky</a>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
+        <h1 class="h3 mb-0">
+            Objednávka <span th:text="'#' + ${order.id}">#8</span>
+            <span class="badge fs-6 align-middle" th:classappend="${order.status.badgeClass}" th:text="${order.status.label}">Nová</span>
+        </h1>
+        <div class="d-flex gap-2">
+            <form method="post" th:action="@{/customer/orders/{id}/reorder(id=${order.id})}">
+                <button type="submit" class="btn btn-outline-brand">Objednať znova</button>
+            </form>
+            <form method="post" th:if="${order.cancellable}" th:action="@{/customer/orders/{id}/cancel(id=${order.id})}"
+                  data-confirm="Naozaj chcete zrušiť túto objednávku?">
+                <button type="submit" class="btn btn-outline-danger">Zrušiť objednávku</button>
+            </form>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/flash :: messages}"></th:block>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel p-0 table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr><th>Pizza</th><th>Veľkosť</th><th class="text-end">Cena/ks</th><th class="text-end">Ks</th><th class="text-end">Spolu</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${order.items}">
+                        <td class="fw-semibold" th:text="${item.pizzaName}">Margherita</td>
+                        <td th:text="${item.sizeLabel}">Stredná (32 cm)</td>
+                        <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)} + ' €'">8,90 €</td>
+                        <td class="text-end" th:text="${item.quantity}">2</td>
+                        <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)} + ' €'">17,80 €</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">Spolu</th>
+                        <th class="text-end text-nowrap price" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)} + ' €'">17,80 €</th>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel mb-4">
+                <h2 class="h5">Doručenie</h2>
+                <dl class="row mb-0 small">
+                    <dt class="col-4">Meno</dt><dd class="col-8" th:text="${order.customerName}">Ján Novák</dd>
+                    <dt class="col-4">Telefón</dt><dd class="col-8" th:text="${order.customerPhone}">+421901111111</dd>
+                    <dt class="col-4">Adresa</dt><dd class="col-8" th:text="${order.deliveryAddress}">Štefánikova 12, 949 01 Nitra</dd>
+                    <dt class="col-4">Platba</dt><dd class="col-8" th:text="${order.paymentMethod.label}">Hotovosť</dd>
+                    <dt class="col-4">Vytvorená</dt><dd class="col-8" th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">22. 12. 2026 18:30</dd>
+                    <th:block th:if="${order.note}">
+                        <dt class="col-4">Poznámka</dt><dd class="col-8 text-break" th:text="${order.note}">bez cibule</dd>
+                    </th:block>
+                </dl>
+            </div>
+
+            <div class="panel">
+                <h2 class="h5">Priebeh objednávky</h2>
+                <ol class="status-timeline mb-0">
+                    <li th:each="step : ${order.history}">
+                        <span class="badge" th:classappend="${step.status.badgeClass}" th:text="${step.status.label}">Nová</span>
+                        <small class="text-muted ms-2" th:text="${#temporals.format(step.changedAt, 'dd.MM.yyyy HH:mm')}">18:30</small>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>

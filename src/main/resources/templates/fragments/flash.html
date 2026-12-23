@@ -1,0 +1,5 @@
+<!-- flash správy po presmerovaní (PRG) -->
+<th:block th:fragment="messages" xmlns:th="http://www.thymeleaf.org">
+    <div class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}">Uložené.</div>
+    <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Chyba.</div>
+</th:block>
